@@ -2,6 +2,29 @@
 
 **GhostFix · Mingyue Deng** · How can a robot distinguish a reflected point behind glass from a real object hidden by an obstacle?
 
+## 3DRef result
+
+On **3DRef sequence 1, Hesai frame 485**, the filter removed 2,151 of 2,746 labeled reflection points. Smoothing eliminated 21 false positives without losing any correct removals.
+
+![The same Hesai scan before and after filtering, with a false positive circled](hesai-485.png)
+
+Orange points are labeled reflections. The green circle marks a point the filter removed even though its label was outside the reflection class. Both views show the same top-down crop. The counts cover the full scan.
+
+| Method | Correct removals | False positives | Missed reflections | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| Visibility votes | 2,151 | 311 | 595 | 87.37% | 78.33% |
+| Votes with region smoothing | 2,151 | 290 | 595 | 88.12% | 78.33% |
+
+This is a development example from one frame with 32,865 first returns and 16 reference scans. It was used during parameter selection and cannot establish generalization to held-out sequences. Label 5 defines the positive class. Precision divides correct removals by all removals. Recall divides them by all labeled reflections.
+
+To reproduce the figure, install NumPy, SciPy, OpenCV, PyYAML and Matplotlib. Supply the extracted 3DRef sequence directory containing `hesai_pose.txt` and `raycast/hesai/`. The [evaluation script](evaluate_scan.py) uses zero-based frame numbers in timestamp order. Raw scans are excluded.
+
+```sh
+python evaluate_scan.py /path/to/raw/seq1 --frame 485 --plot hesai-485.png
+```
+
+## Synthetic example without the dataset
+
 ![Same synthetic scan before and after filtering. Red reflections disappear, but the real point marked with a cross is also lost.](comparison.png)
 
 The red arc represents 13 reflections. The cross marks the location of a real point removed by mistake. From the other viewpoints, a nearer surface hides it. The sensor sees the same evidence for occlusion and reflection.
