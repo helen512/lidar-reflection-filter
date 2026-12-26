@@ -1,0 +1,30 @@
+hesai:
+  type: spherical
+
+  # Native scanner topology (Hesai 64-beam). The PLY carries a per-point
+  # `ring` field (0..63) = physical beam index; using it as the image row
+  # reproduces the sensor's native grid: 0 empty rows and ~0.01% pixel
+  # collisions over 20 frames (vs ~40% empty rows with uniform-pitch H=128).
+  # Azimuth resolution is 0.6 deg => 360/0.6 = 600 columns per revolution.
+  native_rows: true
+  H: 64
+  W: 600
+
+  # Vertical FOV bounds. Only the uniform-pitch fallback (native_rows: false)
+  # uses these for row mapping; ignored when native_rows is true.
+  # Observed pitch range ~[-52.8, +52.2] deg across sample frames.
+  fov_up_deg: 55.0
+  fov_down_deg: -54.0
+
+  # Yaw (deg) mapped to column 0; the left/right image seam is placed here.
+  # Set inside the blind sector so the black gap lands at the image border
+  # instead of the middle. Run `python -m noise_filter.projection.estimate_yaw_start`
+  # to suggest a value.
+  yaw_start_deg: 90.0
+
+  # If multiple points hit the same pixel, keep nearest point.
+  collision_policy: nearest
+
+  # Empty pixels are stored as 0 for depth/intensity,
+  # but valid_mask tells you which pixels are real.
+  fill_value: 0.0

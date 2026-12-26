@@ -1,0 +1,45 @@
+frame_selection:
+  skip_nearest_frames: 5
+  # More/farther reference frames => real surface points accumulate cross-frame
+  # support, so fewer get wrongly removed (higher precision).
+  num_reference_frames: 16
+  min_reference_distance_m: 1.5
+  max_reference_distance_m: 8
+
+# Candidate verification method: "support" (k-d tree neighbor count) or
+# "visibility" (free-space raycast against reference range images).
+method: visibility
+
+support_check:
+  voxel_size_reference_m: 0.02
+  # Wider support radius keeps real points whose neighbours are slightly
+  # misaligned (pose drift), trading recall for precision.
+  support_radius_m: 0.04
+  min_support_points: 8
+
+visibility_check:
+  # Range agreement margin (m) when comparing candidate range against the
+  # reference range image pixel.
+  margin_m: 0.3
+  # Noise when blocked / (support+through+blocked) >= this ratio ...
+  blocked_ratio_threshold: 0.2
+  # ... and at least this many reference frames observed the direction.
+  min_observed_frames: 4
+  # Pixel neighborhood half-width for the range-image lookup (0 = exact pixel).
+  pixel_window: 0
+
+# Region-level majority vote on phase 3 candidate components (--smooth flag).
+region_smooth:
+  # fraction_noise <= t_low -> keep whole component; >= t_high -> remove whole
+  # component; in between -> keep point-level verdicts.
+  # Defaults improve BOTH precision and recall over point verdicts on frame 1;
+  # t_low: 0.3 trades recall (0.74 -> 0.50) for precision (0.30 -> 0.68).
+  t_low: 0.05
+  t_high: 0.5
+  # Split components across depth jumps larger than this (m); 0 disables.
+  depth_delta_m: 1.0
+
+output:
+  save_noise_points: true
+  save_denoised_cloud: true
+  save_debug_cloud: true

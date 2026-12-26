@@ -1,0 +1,38 @@
+window:
+  height: 16
+  width: 32
+  stride_h: 8
+  stride_w: 16
+  min_valid_pixels: 50
+
+threshold:
+  # Each channel picks its variance threshold independently.
+  #   mode: percentile -> threshold = `percentile` of this frame's window
+  #     variances (relative: always flags a fixed fraction, even on clean scans).
+  #   mode: absolute    -> threshold = `variance` (a fixed value shared across
+  #     scans: quiet on scans without that kind of artifact, active on scans
+  #     with it, so candidate count tracks real artifact content).
+  # Candidate rule stays an OR: depth_var > depth_thr OR intensity_var > int_thr.
+  depth:
+    mode: percentile
+    # p92 = highest percentile that keeps candidate recall of GT label-5 >= 0.95
+    # (0.958 on frame 1) while trimming normal-point contamination, which lifts
+    # downstream Phase 4 precision. Lower => more normal candidates => lower precision.
+    percentile: 92
+    variance: 5.0
+  intensity:
+    # Absolute: intensity variance runs high everywhere (normal p85 ~7.5k), so a
+    # percentile is a weak discriminator. A fixed 2000 keeps GT-noise recall high
+    # across frames (measured recall >= 0.96 on frames 1/485/500).
+    mode: absolute
+    percentile: 92
+    variance: 2000
+
+# 2nd-return handling is governed by the global `multi_return` switch in
+# src/noise_filter/pipeline.yaml (not configured per-phase here).
+
+postprocess:
+  restrict_to_valid: true
+  morph_close: true
+  morph_kernel_size: 3
+  min_component_pixels: 20

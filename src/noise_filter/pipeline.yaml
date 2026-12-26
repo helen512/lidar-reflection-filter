@@ -1,0 +1,9 @@
+# Global pipeline switches shared across all phases.
+
+# multi_return: include non-first LiDAR returns end-to-end.
+#   false (default): phase 1 (load_frame) drops return>1 points, so phases 2-5
+#     only ever see first returns. Phase 3 adds no 2nd-return candidates and
+#     phase 5 evaluates label matching on first-return points only.
+#   true: keep all returns; phase 3 unions return>1 as candidates (reflection
+#     noise is mostly 2nd-return). See plan/phase5.md.
+multi_return: false

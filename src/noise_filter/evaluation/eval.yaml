@@ -1,0 +1,10 @@
+gt:
+  # SemanticKITTI ground-truth root produced by pcd2kitti.py (no-return variant).
+  kitti_root: ~/pointcloud_data/semantickitti/reflection
+  sequence: "00"
+  noise_labels: [5]   # labels treated as reflection noise (extend to [5, 6] if desired)
+  normal_label: 1     # denominator for the false-positive rate
+
+prediction:
+  # File inside the Phase 4 output dir holding predicted-noise point indices.
+  noise_indices_file: noise_indices.npy
