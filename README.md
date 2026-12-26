@@ -1,6 +1,6 @@
 # LiDAR reflection filter
 
-**GhostFix ** · How can a robot distinguish a reflected point behind glass from a real object hidden by an obstacle?
+**GhostFix** · How can a robot distinguish a reflected point behind glass from a real object hidden by an obstacle?
 
 ## 3DRef result
 
